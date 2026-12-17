@@ -1,65 +1,118 @@
-import Image from "next/image";
+import { useQuery } from "@tanstack/react-query";
+import { Award, GraduationCap, Trophy, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { Users, GraduationCap, Award, MessageCircle, type LucideIcon } from "lucide-react";
+import { useState } from "react";
 
-type Activity = {
-  kind: "stat" | "person" | "icon";
-  value?: string;
-  label?: string;
-  avatar?: number;
-  name?: string;
-  text?: string;
-  sub?: string;
-  time?: string;
-  icon?: LucideIcon;
-  color?: "green" | "orange" | "pink";
+import { getLandingActivity, type ActivityItem } from "@/queries/landing-activity";
+
+const colorMap = {
+  violet: "bg-violet-100 text-violet-700",
+  green: "bg-green-100 text-green-600",
+  orange: "bg-orange-100 text-orange-600",
+  pink: "bg-pink-100 text-pink-600",
 };
 
-const activities: Activity[] = [
-  { kind: "stat", value: "1,248", label: "Learners active now" },
-  {
-    kind: "person",
-    avatar: 9,
-    name: "Janet",
-    text: "scored 342/400",
-    sub: "in JAMB Practice",
-    time: "2m ago",
-  },
-  {
-    kind: "icon",
-    icon: GraduationCap,
-    color: "green",
-    name: "David",
-    text: "completed Mathematics",
-    sub: "Topic: Trigonometry",
-    time: "5m ago",
-  },
-  {
-    kind: "icon",
-    icon: Award,
-    color: "orange",
-    name: "Sarah",
-    text: "achieved Band 8.0",
-    sub: "in IELTS Practice",
-    time: "8m ago",
-  },
-  {
-    kind: "icon",
-    icon: MessageCircle,
-    color: "pink",
-    name: "Michael",
-    text: "joined a Physics Discussion",
-    time: "10m ago",
-  },
-];
+const cardClass = "w-56 shrink-0 rounded-2xl border border-gray-100 bg-white p-5 lg:w-auto lg:min-w-0";
 
-const colorMap: Record<NonNullable<Activity["color"]>, { bg: string; text: string }> = {
-  green: { bg: "bg-green-100", text: "text-green-600" },
-  orange: { bg: "bg-orange-100", text: "text-orange-600" },
-  pink: { bg: "bg-pink-100", text: "text-pink-600" },
+const formatDate = (value: string | null) => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime())
+    ? date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : null;
 };
+
+const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
+
+function IconBadge({ icon: Icon, color }: { icon: LucideIcon; color: keyof typeof colorMap }) {
+  return (
+    <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${colorMap[color]}`}>
+      <Icon className="h-5 w-5" />
+    </div>
+  );
+}
+
+function Avatar({ name, url }: { name: string; url: string | null }) {
+  const [failed, setFailed] = useState(false);
+  if (!url || failed) return <IconBadge icon={Award} color="orange" />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt={name}
+      onError={() => setFailed(true)}
+      className="h-10 w-10 rounded-full object-cover"
+    />
+  );
+}
+
+function ActivityCard({ item }: { item: ActivityItem }) {
+  switch (item.kind) {
+    case "enrollments":
+      return (
+        <div className={cardClass}>
+          <IconBadge icon={Users} color="violet" />
+          <p className="mt-3 text-2xl font-extrabold text-gray-900">{item.total.toLocaleString()}</p>
+          <p className="flex items-center gap-1.5 text-xs text-gray-500">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-green-500" /> Exam prep enrollments
+          </p>
+        </div>
+      );
+    case "popular":
+      return (
+        <div className={cardClass}>
+          <IconBadge icon={GraduationCap} color="green" />
+          <p className="mt-3 break-words text-sm text-gray-700">
+            <span className="font-bold text-gray-900">
+              {item.enrolled.toLocaleString()} {plural(item.enrolled, "learner", "learners")}
+            </span>{" "}
+            {plural(item.enrolled, "is", "are")} preparing for {item.name}
+          </p>
+          <p className="mt-2 text-[11px] text-gray-400">Most popular on Classore</p>
+        </div>
+      );
+    case "score":
+      return (
+        <div className={cardClass}>
+          <Avatar name={item.name} url={item.avatarUrl} />
+          <p className="mt-3 break-words text-sm text-gray-700">
+            <span className="font-bold text-gray-900">{item.name}</span> scored{" "}
+            {item.score.toLocaleString()}
+          </p>
+          <p className="text-xs text-gray-400">in {item.exam} on Classore CBT</p>
+          <p className="mt-2 text-[11px] text-gray-400">{item.period}</p>
+        </div>
+      );
+    case "contest": {
+      const ended = formatDate(item.endedAt);
+      return (
+        <div className={cardClass}>
+          <IconBadge icon={Trophy} color="pink" />
+          <p className="mt-3 break-words text-sm text-gray-700">
+            <span className="font-bold text-gray-900">
+              {item.participants.toLocaleString()} {plural(item.participants, "learner", "learners")}
+            </span>{" "}
+            joined {item.title}
+          </p>
+          <p className="text-xs text-gray-400">Contest on Classore CBT</p>
+          {ended && <p className="mt-2 text-[11px] text-gray-400">{ended}</p>}
+        </div>
+      );
+    }
+  }
+}
 
 export default function LiveActivity() {
+  const { data: items = [], isPending } = useQuery({
+    queryKey: ["landing-activity"],
+    queryFn: ({ signal }) => getLandingActivity(signal),
+    staleTime: 5 * 60_000,
+    refetchInterval: 5 * 60_000,
+    retry: 1,
+  });
+
+  // Nothing real to show: leave the section out rather than show an empty shell.
+  if (!isPending && !items.length) return null;
+
   return (
     <section className="bg-gray-50 py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -71,52 +124,19 @@ export default function LiveActivity() {
           </p>
         </div>
 
-        <div className="no-scrollbar mt-10 flex gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible">
-          {activities.map((a, i) => (
-            <div key={i} className="w-56 shrink-0 rounded-2xl border border-gray-100 bg-white p-5 lg:w-auto">
-              {a.kind === "stat" && (
-                <>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100">
-                    <Users className="h-5 w-5 text-violet-700" />
-                  </div>
-                  <p className="mt-3 text-2xl font-extrabold text-gray-900">{a.value}</p>
-                  <p className="flex items-center gap-1.5 text-xs text-gray-500">
-                    <span className="h-1.5 w-1.5 rounded-full bg-green-500" /> {a.label}
-                  </p>
-                </>
-              )}
-
-              {a.kind === "person" && (
-                <>
-                  <Image
-                    src={`https://i.pravatar.cc/64?img=${a.avatar}`}
-                    alt={a.name ?? "Classore learner"}
-                    width={40}
-                    height={40}
-                    className="h-10 w-10 rounded-full object-cover"
-                  />
-                  <p className="mt-3 text-sm text-gray-700">
-                    <span className="font-bold text-gray-900">{a.name}</span> {a.text}
-                  </p>
-                  <p className="text-xs text-gray-400">{a.sub}</p>
-                  <p className="mt-2 text-[11px] text-gray-400">{a.time}</p>
-                </>
-              )}
-
-              {a.kind === "icon" && a.icon && a.color && (
-                <>
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${colorMap[a.color].bg}`}>
-                    <a.icon className={`h-5 w-5 ${colorMap[a.color].text}`} />
-                  </div>
-                  <p className="mt-3 text-sm text-gray-700">
-                    <span className="font-bold text-gray-900">{a.name}</span> {a.text}
-                  </p>
-                  {a.sub && <p className="text-xs text-gray-400">{a.sub}</p>}
-                  <p className="mt-2 text-[11px] text-gray-400">{a.time}</p>
-                </>
-              )}
-            </div>
-          ))}
+        <div
+          aria-busy={isPending}
+          className="no-scrollbar mt-10 flex gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible"
+        >
+          {isPending
+            ? Array.from({ length: 5 }, (_, i) => (
+                <div key={i} className={`${cardClass} animate-pulse`}>
+                  <div className="h-10 w-10 rounded-xl bg-gray-100" />
+                  <div className="mt-3 h-4 w-3/4 rounded bg-gray-100" />
+                  <div className="mt-2 h-3 w-1/2 rounded bg-gray-100" />
+                </div>
+              ))
+            : items.map((item, i) => <ActivityCard key={`${item.kind}-${i}`} item={item} />)}
         </div>
 
         <div className="mt-8 text-center">
