@@ -1,15 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Zap, Download } from "lucide-react";
+import { useStudentCount } from "@/queries/cbt-stats";
 import PhoneMockup from "./PhoneMockup";
 
 const avatarIds = [11, 22, 33, 44];
+
+// Below this a number is weaker social proof than no number.
+const MIN_COUNT_TO_SHOW = 100;
 
 interface HeroProps {
   onOpenDownloadModal?: () => void;
 }
 
 export default function Hero({ onOpenDownloadModal }: HeroProps) {
+  const { data: students } = useStudentCount();
+  const showCount = students !== undefined && students >= MIN_COUNT_TO_SHOW;
+
   return (
     <section className="relative overflow-hidden bg-white">
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-4 pt-8 pb-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pt-14 lg:pb-16 lg:px-8">
@@ -61,7 +68,13 @@ export default function Hero({ onOpenDownloadModal }: HeroProps) {
               ))}
             </div>
             <p className="text-xs sm:text-sm text-gray-600 leading-snug text-left">
-              Join <span className="font-bold text-gray-900">200,000+</span> students
+              Join{" "}
+              {showCount && (
+                <>
+                  <span className="font-bold text-gray-900">{students.toLocaleString("en-US")}+</span>{" "}
+                </>
+              )}
+              students
               <br /> already learning on Classore
             </p>
           </div>
