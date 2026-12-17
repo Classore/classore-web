@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { useLandingSession } from "@/hooks/use-landing-session";
+
 interface CTABannerProps {
   icon?: string;
   imageSrc?: string;
@@ -22,6 +24,8 @@ export default function CTABanner({
   subtitle,
   onOpenDownloadModal,
 }: CTABannerProps) {
+  const session = useLandingSession();
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="relative overflow-hidden flex flex-col items-center justify-between gap-6 rounded-3xl bg-gradient-to-r from-violet-700 via-violet-800 to-violet-950 px-6 py-8 text-center sm:px-10 lg:flex-row lg:text-left shadow-xl">
@@ -48,10 +52,10 @@ export default function CTABanner({
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-center gap-3">
           <Link
-            href="/signup"
-            className="rounded-lg bg-orange-500 px-6 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-orange-600"
+            href={session.status === "signed-in" ? session.dashboardHref : "/signup"}
+            className={`rounded-lg bg-orange-500 px-6 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-orange-600 ${session.status === "loading" ? "invisible" : ""}`}
           >
-            Get Started Free
+            {session.status === "signed-in" ? session.ctaLabel : "Get Started Free"}
           </Link>
           <button
             onClick={onOpenDownloadModal}

@@ -3,6 +3,7 @@ import { Award, GraduationCap, Trophy, Users, type LucideIcon } from "lucide-rea
 import Link from "next/link";
 import { useState } from "react";
 
+import { useLandingSession } from "@/hooks/use-landing-session";
 import { getLandingActivity, type ActivityItem } from "@/queries/landing-activity";
 
 const colorMap = {
@@ -102,6 +103,13 @@ function ActivityCard({ item }: { item: ActivityItem }) {
 }
 
 export default function LiveActivity() {
+  const session = useLandingSession();
+  const communityHref =
+    session.status !== "signed-in"
+      ? "/signin"
+      : session.userType === "STUDENT"
+        ? "/dashboard/community"
+        : session.dashboardHref;
   const { data: items = [], isPending } = useQuery({
     queryKey: ["landing-activity"],
     queryFn: ({ signal }) => getLandingActivity(signal),
@@ -141,7 +149,7 @@ export default function LiveActivity() {
 
         <div className="mt-8 text-center">
           <Link
-            href="/signin"
+            href={communityHref}
             className="inline-block rounded-lg border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
           >
             Explore Community

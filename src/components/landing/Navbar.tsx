@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { Menu, X, ChevronDown } from "lucide-react";
 
+import { useLandingSession } from "@/hooks/use-landing-session";
+
 type NavLink = {
   label: string;
   sectionId?: string;
@@ -37,6 +39,7 @@ export default function Navbar() {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [examsOpen, setExamsOpen] = useState(false);
+  const session = useLandingSession();
 
   const isHomePage = router?.pathname === "/";
 
@@ -107,19 +110,32 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop actions */}
-        <div className="hidden items-center gap-3 lg:flex">
-          <Link
-            href="/signin"
-            className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/signup"
-            className="inline-flex items-center justify-center rounded-lg bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-800"
-          >
-            Get Started
-          </Link>
+        <div
+          className={`hidden items-center gap-3 lg:flex ${session.status === "loading" ? "invisible" : ""}`}
+        >
+          {session.status === "signed-in" ? (
+            <Link
+              href={session.dashboardHref}
+              className="inline-flex items-center justify-center rounded-lg bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-800"
+            >
+              Go to Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/signin"
+                className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/signup"
+                className="inline-flex items-center justify-center rounded-lg bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-800"
+              >
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile toggle */}
@@ -149,21 +165,33 @@ export default function Navbar() {
               </Link>
             ))}
           </nav>
-          <div className="mt-4 flex flex-col gap-2">
-            <Link
-              href="/signin"
-              onClick={() => setMobileOpen(false)}
-              className="w-full text-center rounded-lg border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-            >
-              Log in
-            </Link>
-            <Link
-              href="/signup"
-              onClick={() => setMobileOpen(false)}
-              className="w-full text-center rounded-lg bg-violet-700 py-2.5 text-sm font-semibold text-white hover:bg-violet-800"
-            >
-              Get Started
-            </Link>
+          <div className={`mt-4 flex flex-col gap-2 ${session.status === "loading" ? "invisible" : ""}`}>
+            {session.status === "signed-in" ? (
+              <Link
+                href={session.dashboardHref}
+                onClick={() => setMobileOpen(false)}
+                className="w-full text-center rounded-lg bg-violet-700 py-2.5 text-sm font-semibold text-white hover:bg-violet-800"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/signin"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full text-center rounded-lg border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full text-center rounded-lg bg-violet-700 py-2.5 text-sm font-semibold text-white hover:bg-violet-800"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

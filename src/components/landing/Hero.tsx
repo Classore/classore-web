@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Zap, Download } from "lucide-react";
 import { useStudentCount } from "@/queries/cbt-stats";
+import { useLandingSession } from "@/hooks/use-landing-session";
 import PhoneMockup from "./PhoneMockup";
 
 const avatarIds = [11, 22, 33, 44];
@@ -15,6 +16,7 @@ interface HeroProps {
 
 export default function Hero({ onOpenDownloadModal }: HeroProps) {
   const { data: students } = useStudentCount();
+  const session = useLandingSession();
   const showCount = students !== undefined && students >= MIN_COUNT_TO_SHOW;
 
   return (
@@ -40,10 +42,10 @@ export default function Hero({ onOpenDownloadModal }: HeroProps) {
 
           <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-3 w-full sm:w-auto">
             <Link
-              href="/signup"
-              className="inline-flex items-center justify-center rounded-xl bg-violet-700 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-800"
+              href={session.status === "signed-in" ? session.dashboardHref : "/signup"}
+              className={`inline-flex items-center justify-center rounded-xl bg-violet-700 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-800 ${session.status === "loading" ? "invisible" : ""}`}
             >
-              Get Started Free
+              {session.status === "signed-in" ? session.ctaLabel : "Get Started Free"}
             </Link>
             <button
               type="button"
