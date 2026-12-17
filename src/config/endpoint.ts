@@ -125,6 +125,16 @@ export const endpoints = (id?: string) => {
 		get: `/mail/fetch-waitlist`,
 	};
 
+	const activity_log = {
+		streak_count: "/activity-log/streak-count",
+		streak: "/activity-log/streak",
+	} as const;
+
+	const transaction = {
+		validate_promo: (code: string) => `/transaction/validate-promo/${encodeURIComponent(code)}`,
+		generate_link: "/transaction/generate-link",
+	} as const;
+
 	return {
 		auth,
 		bank,
@@ -138,6 +148,8 @@ export const endpoints = (id?: string) => {
 		user,
 		blog,
 		waitlist,
+		activity_log,
+		transaction,
 		token_payment: {
 			packages: "/token-payment/packages",
 			paystack_init: "/token-payment/paystack/initialize",
