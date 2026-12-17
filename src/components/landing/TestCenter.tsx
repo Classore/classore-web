@@ -41,7 +41,7 @@ export default function TestCenter() {
           return (
             <Link
               key={exam.name}
-              href={`https://test.classore.com/contest/(tabs)/practice?exam=${exam.name.toLowerCase()}`}
+              href={`https://test.classore.com/practice?exam=${exam.name.toLowerCase()}`}
               className="group flex flex-col justify-between rounded-2xl border border-gray-100 p-5 shadow-sm transition hover:-translate-y-1 hover:border-violet-200 hover:shadow-md cursor-pointer bg-white"
             >
               <div>
@@ -69,7 +69,7 @@ export default function TestCenter() {
 
       <div className="mt-10 text-center">
         <Link
-          href="https://test.classore.com/contest/(tabs)/practice"
+          href="https://test.classore.com/practice"
           className="inline-block rounded-lg border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
         >
           View All Exams
