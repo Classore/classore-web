@@ -63,7 +63,7 @@ export default function BlogSection() {
           </p>
         </div>
         <Link
-          href="/dashboard/education-hub"
+          href="/blog"
           className="shrink-0 text-sm font-semibold text-violet-700 hover:underline">
           View all articles →
         </Link>
@@ -79,7 +79,7 @@ export default function BlogSection() {
             return (
               <Link
                 key={post.id}
-                href={`/dashboard/education-hub/${post.id}`}
+                href={`/blog/${post.id}`}
                 className="group block overflow-hidden rounded-2xl border border-gray-100 bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
                 <div className="relative h-40 w-full overflow-hidden bg-gray-100">
                   <Image

@@ -25,7 +25,7 @@ const columns = [
   {
     title: "Resources",
     links: [
-      { name: "Blog", href: "/dashboard/blog" },
+      { name: "Blog", href: "/blog" },
       { name: "Help Center", href: "/support" },
       { name: "Study Tips", href: "/dashboard/study-guides" },
       { name: "Terms of Use", href: "/terms-of-service" },
