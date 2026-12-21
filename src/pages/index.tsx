@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import type { GetStaticProps } from "next";
 import { useRouter } from "next/router";
 import React from "react";
 import { toast } from "sonner";
@@ -22,10 +23,15 @@ import {
 } from "@/components/landing";
 import { DownloadModal } from "@/components/landing/download-modal";
 import { Seo } from "@/components/shared";
+import { getLandingData, type LandingData } from "@/lib/landing-data";
 import { paymentCallback } from "@/queries/school";
 import type { HttpError } from "@/types";
 
-const Page = () => {
+interface PageProps {
+	landing: LandingData;
+}
+
+const Page = ({ landing }: PageProps) => {
 	const router = useRouter();
 	const reference = router.query.reference as string;
 	const isLegacy = router.query.legacy === "true";
@@ -76,7 +82,7 @@ const Page = () => {
 
 			<Navbar />
 			<main className="pb-16 lg:pb-0 bg-white text-gray-900">
-				<Hero onOpenDownloadModal={() => setIsDownloadOpen(true)} />
+				<Hero onOpenDownloadModal={() => setIsDownloadOpen(true)} avatars={landing.avatars} />
 				<FeatureHighlights />
 				<TestCenter />
 				<LiveContest />
@@ -91,7 +97,7 @@ const Page = () => {
 					subtitle="Join thousands of students learning, practicing and succeeding with Classore."
 					onOpenDownloadModal={() => setIsDownloadOpen(true)}
 				/>
-				<Pricing />
+				<Pricing packages={landing.packages} />
 				<Partners />
 				<Testimonials />
 				<BlogSection />
@@ -110,6 +116,13 @@ const Page = () => {
 			<DownloadModal isOpen={isDownloadOpen} onOpenChange={setIsDownloadOpen} />
 		</>
 	);
+};
+
+// Fetched on the server so the key stays secret. Rebuilt every 10 minutes; if a backend was
+// unreachable the page is retried after a minute instead of waiting out the full interval.
+export const getStaticProps: GetStaticProps<PageProps> = async () => {
+	const { data, complete } = await getLandingData();
+	return { props: { landing: data }, revalidate: complete ? 600 : 60 };
 };
 
 export default Page;
