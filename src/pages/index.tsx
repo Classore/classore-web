@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import type { GetStaticProps } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { useRouter } from "next/router";
 import React from "react";
 import { toast } from "sonner";
@@ -118,10 +119,19 @@ const Page = ({ landing }: PageProps) => {
 	);
 };
 
-// Fetched on the server so the key stays secret. Rebuilt every 10 minutes; if a backend was
-// unreachable the page is retried after a minute instead of waiting out the full interval.
+// Fetched on the server so the key stays secret. Rebuilt every 10 minutes, or after a minute
+// while something is missing.
 export const getStaticProps: GetStaticProps<PageProps> = async () => {
-	const { data, complete } = await getLandingData();
+	const { data, complete, failed } = await getLandingData();
+
+	// Throwing during a background refresh makes Next keep serving the last good page and try
+	// again later, instead of caching one with empty sections. A build must still succeed.
+	const isRefresh =
+		process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD;
+	if (failed && isRefresh) {
+		throw new Error("Landing data unavailable; keeping the previously generated page");
+	}
+
 	return { props: { landing: data }, revalidate: complete ? 600 : 60 };
 };
 

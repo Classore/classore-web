@@ -28,11 +28,15 @@ const CBT_API_URL = (
 export const MIN_AVATARS = 3;
 const MAX_AVATARS = 5;
 
+// A backend that has scaled to zero can take 45s to answer. The refresh runs in the
+// background, so waiting is free for visitors; a production build allows 60s per page.
+const REQUEST_TIMEOUT_MS = 50_000;
+
 const fetchJson = async (url: string, key: string): Promise<Record<string, unknown> | null> => {
 	try {
 		const response = await fetch(url, {
 			headers: { "x-landing-key": key },
-			signal: AbortSignal.timeout(8000),
+			signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
 		});
 		if (!response.ok) return null;
 		return (await response.json()) as Record<string, unknown>;
@@ -55,9 +59,17 @@ const isPackage = (value: unknown): value is LandingPackage => {
 const isHttps = (value: unknown): value is string =>
 	typeof value === "string" && value.startsWith("https://");
 
-export const getLandingData = async (): Promise<{ data: LandingData; complete: boolean }> => {
+export interface LandingResult {
+	data: LandingData;
+	/** Everything the page shows is present. */
+	complete: boolean;
+	/** A request failed and left part of the page empty. */
+	failed: boolean;
+}
+
+export const getLandingData = async (): Promise<LandingResult> => {
 	const key = process.env.LANDING_API_KEY;
-	if (!key) return { data: { packages: [], avatars: [] }, complete: false };
+	if (!key) return { data: { packages: [], avatars: [] }, complete: false, failed: false };
 
 	const [packagesRes, mainAvatarsRes, cbtAvatarsRes] = await Promise.all([
 		fetchJson(`${MAIN_API_URL}/public/landing/packages`, key),
@@ -80,8 +92,10 @@ export const getLandingData = async (): Promise<{ data: LandingData; complete: b
 		}
 	}
 
+	const enoughAvatars = avatars.length >= MIN_AVATARS;
 	return {
 		data: { packages, avatars },
-		complete: packages.length > 0 && avatars.length >= MIN_AVATARS,
+		complete: packages.length > 0 && enoughAvatars,
+		failed: !packagesRes || (!enoughAvatars && (!mainAvatarsRes || !cbtAvatarsRes)),
 	};
 };
