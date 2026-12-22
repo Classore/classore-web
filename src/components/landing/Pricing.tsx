@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Coins, Check, Sparkles, Loader2 } from "lucide-react";
+import { Coins, Check, Sparkles, Loader2, Heart } from "lucide-react";
 import { toast } from "sonner";
 
 import { useUserStore } from "@/store/z-store";
@@ -165,6 +165,10 @@ export default function Pricing({ packages }: { packages: LandingPackage[] }) {
         <h2 className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">Affordable Learning with Tokens</h2>
         <p className="mx-auto mt-3 max-w-xl text-gray-500">
           Choose a plan that fits your goals. Spend tokens to access any exam, lesson or test.
+        </p>
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-700">
+          <Heart aria-hidden="true" className="h-4 w-4 shrink-0 fill-orange-500 text-orange-500" />
+          1% of every payment helps a child return to school.
         </p>
       </div>
 
