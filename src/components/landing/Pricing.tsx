@@ -169,7 +169,7 @@ export default function Pricing({ packages }: { packages: LandingPackage[] }) {
       </div>
 
       <div className="mt-8 flex overflow-x-auto snap-x snap-mandatory hide-scrollbar pt-6 pb-6 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:[grid-template-columns:repeat(var(--plan-cols),minmax(0,1fr))] gap-5 items-stretch"
-        style={{ "--plan-cols": Math.min(plans.length + 1, 5) } as React.CSSProperties}
+        style={{ "--plan-cols": plans.length + 1 > 5 ? 3 : plans.length + 1 } as React.CSSProperties}
       >
         {plans.map((plan) => {
           const hasBonus = plan.bonusTokens > 0;
