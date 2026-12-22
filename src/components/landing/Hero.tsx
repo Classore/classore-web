@@ -5,16 +5,19 @@ import { useStudentCount } from "@/queries/cbt-stats";
 import { useLandingSession } from "@/hooks/use-landing-session";
 import PhoneMockup from "./PhoneMockup";
 
-const avatarIds = [11, 22, 33, 44];
+// A few photos look like a community; one or two look like a mistake.
+const MIN_AVATARS = 3;
 
 // Below this a number is weaker social proof than no number.
 const MIN_COUNT_TO_SHOW = 100;
 
 interface HeroProps {
   onOpenDownloadModal?: () => void;
+  /** Profile photos of real users who uploaded one. */
+  avatars?: string[];
 }
 
-export default function Hero({ onOpenDownloadModal }: HeroProps) {
+export default function Hero({ onOpenDownloadModal, avatars = [] }: HeroProps) {
   const { data: students } = useStudentCount();
   const session = useLandingSession();
   const showCount = students !== undefined && students >= MIN_COUNT_TO_SHOW;
@@ -57,18 +60,20 @@ export default function Hero({ onOpenDownloadModal }: HeroProps) {
           </div>
 
           <div className="mt-8 flex items-center justify-center lg:justify-start gap-3">
-            <div className="flex -space-x-2.5">
-              {avatarIds.map((id) => (
-                <Image
-                  key={id}
-                  src={`https://i.pravatar.cc/64?img=${id}`}
-                  alt="Classore student"
-                  width={38}
-                  height={38}
-                  className="h-9 w-9 rounded-full border-2 border-white object-cover shadow-sm"
-                />
-              ))}
-            </div>
+            {avatars.length >= MIN_AVATARS && (
+              <div className="flex -space-x-2.5">
+                {avatars.map((src) => (
+                  <Image
+                    key={src}
+                    src={src}
+                    alt="Classore student"
+                    width={38}
+                    height={38}
+                    className="h-9 w-9 rounded-full border-2 border-white object-cover shadow-sm"
+                  />
+                ))}
+              </div>
+            )}
             <p className="text-xs sm:text-sm text-gray-600 leading-snug text-left">
               Join{" "}
               {showCount && (
