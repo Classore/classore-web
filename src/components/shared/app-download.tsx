@@ -29,3 +29,16 @@ export const PlayStore = () => {
 		</a>
 	);
 };
+
+// The CBT app is on Google Play only; it has no App Store listing yet.
+export const CbtPlayStore = () => {
+	return (
+		<a
+			href="https://play.google.com/store/apps/details?id=com.samrheglobal.classorecbt&hl=en"
+			target="_blank"
+			rel="noopener noreferrer"
+			aria-label="Get Classore CBT on Google Play">
+			<Image src={playStore} alt="Play Store" />
+		</a>
+	);
+};
