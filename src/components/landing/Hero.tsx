@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Zap, Download } from "lucide-react";
+import { Zap, Download, Heart } from "lucide-react";
 import { useStudentCount } from "@/queries/cbt-stats";
 import { useLandingSession } from "@/hooks/use-landing-session";
 import PhoneMockup from "./PhoneMockup";
@@ -27,6 +27,11 @@ export default function Hero({ onOpenDownloadModal, avatars = [] }: HeroProps) {
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-4 pt-8 pb-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pt-14 lg:pb-16 lg:px-8">
         {/* Left Column: Headline, CTAs, Social Proof */}
         <div className="flex flex-col items-center lg:items-start text-center lg:text-left lg:col-span-6 lg:pt-10">
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-orange-50 px-3.5 py-1.5 text-xs font-semibold text-orange-700">
+            <Heart aria-hidden="true" className="h-3.5 w-3.5 shrink-0 fill-orange-500 text-orange-500" />
+            1% of every payment helps a child return to school.
+          </p>
+
           <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-3.5 py-1.5 text-xs font-semibold text-violet-700 shadow-sm">
             <Zap className="h-3.5 w-3.5 fill-violet-700 text-violet-700" />
             <span>New: JAMB Challenge 2025 is Live! Win amazing prizes</span>
