@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
@@ -55,10 +56,18 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onOpenChan
 						<section className="rounded-2xl border border-neutral-200 p-4">
 							<h3 className="text-sm font-bold text-neutral-900">Classore CBT</h3>
 							<p className="mt-1 text-xs text-neutral-500">
-								Timed CBT mock tests with instant scoring. Android only.
+								Timed CBT mock tests with instant scoring. Android app or any browser.
 							</p>
-							<div className="mt-3 flex justify-center">
+							<div className="mt-3 flex flex-col items-center justify-center gap-3 sm:flex-row">
 								<CbtPlayStore />
+								<a
+									href="https://test.classore.com"
+									target="_blank"
+									rel="noopener noreferrer"
+									className="inline-flex items-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-800">
+									Use it on the web
+									<ExternalLink aria-hidden="true" className="h-4 w-4" />
+								</a>
 							</div>
 						</section>
 					</div>
