@@ -83,6 +83,26 @@ html {
 	scroll-behavior: smooth;
 }
 
+/* Scrollbars are hidden app-wide above; the public landing page keeps its page scrollbar. */
+html:has(.landing-page) {
+	scrollbar-width: auto;
+	scrollbar-color: #a78bda #f4f4f5;
+}
+
+/* Browsers without scrollbar-color (older Safari and Chrome). */
+html:has(.landing-page)::-webkit-scrollbar {
+	width: 12px;
+}
+
+html:has(.landing-page)::-webkit-scrollbar-track {
+	background: #f4f4f5;
+}
+
+html:has(.landing-page)::-webkit-scrollbar-thumb {
+	background: #a78bda;
+	border-radius: 6px;
+}
+
 body {
 	background: #f2edf7;
 	color: var(--neutral-900);
