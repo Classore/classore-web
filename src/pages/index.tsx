@@ -82,7 +82,7 @@ const Page = ({ landing }: PageProps) => {
 			/>
 
 			<Navbar />
-			<main className="pb-16 lg:pb-0 bg-white text-gray-900">
+			<main className="landing-page pb-16 lg:pb-0 bg-white text-gray-900">
 				<Hero onOpenDownloadModal={() => setIsDownloadOpen(true)} avatars={landing.avatars} />
 				<FeatureHighlights />
 				<TestCenter />

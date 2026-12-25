@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Zap, Download, Heart } from "lucide-react";
+import { Zap, Download, Heart, MonitorSmartphone } from "lucide-react";
 import { useStudentCount } from "@/queries/cbt-stats";
 import { useLandingSession } from "@/hooks/use-landing-session";
 import PhoneMockup from "./PhoneMockup";
@@ -51,17 +51,25 @@ export default function Hero({ onOpenDownloadModal, avatars = [] }: HeroProps) {
           <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-3 w-full sm:w-auto">
             <Link
               href={session.status === "signed-in" ? session.dashboardHref : "/signup"}
-              className={`inline-flex items-center justify-center rounded-xl bg-violet-700 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-800 ${session.status === "loading" ? "invisible" : ""}`}
+              className={`inline-flex items-center justify-center rounded-xl bg-violet-700 px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-800 ${session.status === "loading" ? "invisible" : ""}`}
             >
               {session.status === "signed-in" ? session.ctaLabel : "Get Started Free"}
             </Link>
             <button
               type="button"
               onClick={onOpenDownloadModal}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 px-6 py-3.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 px-4 py-3.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
             >
               Download App <Download className="h-4 w-4" />
             </button>
+            <a
+              href="https://test.classore.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3.5 text-sm font-semibold text-violet-700 transition-colors hover:bg-violet-100"
+            >
+              Practice CBT Online <MonitorSmartphone aria-hidden="true" className="h-4 w-4" />
+            </a>
           </div>
 
           <div className="mt-8 flex items-center justify-center lg:justify-start gap-3">
