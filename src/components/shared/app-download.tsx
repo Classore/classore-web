@@ -12,7 +12,7 @@ export const AppStore = () => {
 			rel="noopener noreferrer"
 			className=""
 		>
-			<Image src={appStore} alt="App Store" />
+			<Image src={appStore} alt="Download on the App Store" className="h-11 w-auto" />
 		</a>
 	);
 };
@@ -25,7 +25,7 @@ export const PlayStore = () => {
 			rel="noopener noreferrer"
 			className=""
 		>
-			<Image src={playStore} alt="Play Store" />
+			<Image src={playStore} alt="Get it on Google Play" width={148} height={44} className="h-11 w-auto" />
 		</a>
 	);
 };
@@ -38,7 +38,7 @@ export const CbtPlayStore = () => {
 			target="_blank"
 			rel="noopener noreferrer"
 			aria-label="Get Classore CBT on Google Play">
-			<Image src={playStore} alt="Play Store" />
+			<Image src={playStore} alt="Get it on Google Play" width={148} height={44} className="h-11 w-auto" />
 		</a>
 	);
 };
