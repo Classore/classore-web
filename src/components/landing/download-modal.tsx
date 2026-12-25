@@ -1,7 +1,7 @@
-import { ExternalLink } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
+import CbtAppImg from "@/assets/images/cbt-app-home.webp";
 import MobileAppImg from "@/assets/images/mobile-img.webp";
 import { AppStore, CbtPlayStore, PlayStore } from "@/components/shared/app-download";
 import {
@@ -31,43 +31,41 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onOpenChan
 						</DialogDescription>
 					</DialogHeader>
 
-					<div className="relative mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-primary-50 to-primary-100 p-4">
-						<Image
-							src={MobileAppImg}
-							alt="Classore mobile app"
-							width={120}
-							height={120}
-							className="object-contain drop-shadow-md"
-						/>
-					</div>
-
-					<div className="space-y-4">
-						<section className="rounded-2xl border border-neutral-200 p-4">
-							<h3 className="text-sm font-bold text-neutral-900">Classore</h3>
-							<p className="mt-1 text-xs text-neutral-500">
-								Lessons and practice on iOS and Android.
-							</p>
-							<div className="mt-3 flex flex-col items-center justify-center gap-3 sm:flex-row">
+					<div className="grid gap-4 sm:grid-cols-2">
+						<section className="flex flex-col items-center rounded-2xl border border-neutral-200 p-4">
+							<div className="relative h-56 w-28 overflow-hidden rounded-xl bg-gradient-to-b from-primary-50 to-primary-100">
+								<Image
+									src={MobileAppImg}
+									alt="Classore app"
+									fill
+									sizes="112px"
+									className="object-contain p-1"
+								/>
+							</div>
+							<h3 className="mt-3 text-sm font-bold text-neutral-900">Classore</h3>
+							<p className="mt-1 text-xs text-neutral-500">Lessons and practice on iOS and Android.</p>
+							<div className="mt-auto flex flex-col items-center gap-2 pt-3">
 								<AppStore />
 								<PlayStore />
 							</div>
 						</section>
 
-						<section className="rounded-2xl border border-neutral-200 p-4">
-							<h3 className="text-sm font-bold text-neutral-900">Classore CBT</h3>
+						<section className="flex flex-col items-center rounded-2xl border border-neutral-200 p-4">
+							<div className="relative h-56 w-28 overflow-hidden rounded-xl border border-neutral-200">
+								<Image
+									src={CbtAppImg}
+									alt="Classore CBT app home screen"
+									fill
+									sizes="112px"
+									className="object-cover object-top"
+								/>
+							</div>
+							<h3 className="mt-3 text-sm font-bold text-neutral-900">Classore CBT</h3>
 							<p className="mt-1 text-xs text-neutral-500">
-								Timed CBT mock tests with instant scoring. Android app or any browser.
+								Timed CBT mock tests with instant scoring. Android only.
 							</p>
-							<div className="mt-3 flex flex-col items-center justify-center gap-3 sm:flex-row">
+							<div className="mt-auto flex flex-col items-center gap-2 pt-3">
 								<CbtPlayStore />
-								<a
-									href="https://test.classore.com"
-									target="_blank"
-									rel="noopener noreferrer"
-									className="inline-flex items-center gap-2 rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-violet-800">
-									Use it on the web
-									<ExternalLink aria-hidden="true" className="h-4 w-4" />
-								</a>
 							</div>
 						</section>
 					</div>
